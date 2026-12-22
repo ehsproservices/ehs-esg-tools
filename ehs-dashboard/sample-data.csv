@@ -1,0 +1,6 @@
+date,type,category,location,description,risk,reportedBy,actionOwner,dueDate,status,display_status
+2026-12-20,Unsafe Act,Working at Height,Tower B - Level 4,Worker on scaffold without harness lanyard hooked,High,Safety Officer,Site Engineer,2026-12-24,In Progress,In Progress
+2026-12-17,Unsafe Condition,Electrical,Substation Yard,Damaged cable insulation near panel feeder,Critical,Electrician,Electrical Lead,2026-12-21,Open,Overdue
+2026-12-13,Unsafe Act,PPE,Fabrication Shop,Grinding without face shield,Medium,Supervisor,Shop In-charge,2026-12-18,Closed,Closed
+2026-12-08,Unsafe Condition,Housekeeping,Material Store,Walkway blocked with pallets - trip hazard,Medium,Store Keeper,Store In-charge,2026-12-14,Closed,Closed
+2026-12-01,Unsafe Act,Lifting,Crane Bay 2,Rigger standing under suspended load,High,Safety Officer,Lifting Supervisor,2026-12-06,Closed,Closed

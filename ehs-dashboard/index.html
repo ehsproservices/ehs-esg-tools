@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EHS Dashboard — EHSPro Services</title>
+<meta name="description" content="Professional EHS dashboard for unsafe acts, unsafe conditions, near miss, LTI, fatal, training, KPI, CAPA and escalation tracking.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f2a4a'/><text x='50' y='64' font-size='42' text-anchor='middle' fill='%23c9a227' font-family='Arial' font-weight='bold'>E</text></svg>">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div><strong>EHSPro Services</strong><span>EHS Dashboard</span></div>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="dashboard">▦ Dashboard</button>
+      <button class="nav-btn" data-view="observations">👁 Observations</button>
+      <button class="nav-btn" data-view="incidents">⚠ Incidents</button>
+      <button class="nav-btn" data-view="training">🎓 Training</button>
+      <button class="nav-btn" data-view="kpi">◎ KPI Tracker</button>
+      <button class="nav-btn" data-view="actions">✓ Actions / CAPA</button>
+      <button class="nav-btn" data-view="escalations">⬆ Escalations</button>
+      <button class="nav-btn" data-view="reports">⇩ Reports &amp; Power BI</button>
+    </nav>
+    <div class="sidebar-foot">
+      <p>Data is stored safely in this browser (localStorage).</p>
+      <p class="muted">ehspro.services1@gmail.com</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div>
+        <h1 id="pageTitle">EHS Dashboard</h1>
+        <p id="pageSubtitle">Safety performance at a glance</p>
+      </div>
+      <div class="top-actions">
+        <label class="manhours">Man-hours (YTD)
+          <input type="number" id="manHoursInput" min="1" step="1000">
+        </label>
+        <button class="btn btn-ghost" id="printBtn">🖨 Print Report</button>
+        <button class="btn btn-primary" id="quickAddBtn">+ Quick Add</button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-dashboard">
+      <div class="alert-strip" id="alertStrip"></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Monthly Trend — Observations vs Incidents</h2><span class="tag">Last 6 months</span></div>
+          <canvas id="trendChart" height="260"></canvas>
+          <div class="legend"><span><i class="dot navy"></i>Observations</span><span><i class="dot gold"></i>Incidents</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Incident Mix</h2><span class="tag">By type</span></div>
+          <canvas id="mixChart" height="260"></canvas>
+          <div class="legend" id="mixLegend"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>KPI Performance</h2><button class="link-btn" data-goto="kpi">Open KPI tracker →</button></div>
+          <div id="dashKpiList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Attention Required</h2><span class="tag tag-red" id="attentionCount"></span></div>
+          <div id="attentionList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Recent Activity</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Module</th><th>Detail</th><th>Status</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-observations"></section>
+    <section class="view" id="view-incidents"></section>
+    <section class="view" id="view-training"></section>
+    <section class="view" id="view-kpi"></section>
+    <section class="view" id="view-actions"></section>
+    <section class="view" id="view-escalations"></section>
+
+    <section class="view" id="view-reports">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Export Data (CSV)</h2>
+          <p class="muted">Download clean, Power BI-ready CSV files. Each file has one header row, ISO dates (YYYY-MM-DD) and no merged cells.</p>
+          <div class="export-list" id="exportList"></div>
+          <hr>
+          <h3>Backup / Restore</h3>
+          <div class="row-gap">
+            <button class="btn btn-ghost" id="backupBtn">Download JSON Backup</button>
+            <label class="btn btn-ghost file-label">Restore Backup<input type="file" id="restoreInput" accept=".json" hidden></label>
+            <button class="btn btn-danger-ghost" id="resetBtn">Reset to Sample Data</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Connect to Power BI</h2>
+          <ol class="steps">
+            <li>Export the CSV files you need from the left panel.</li>
+            <li>Open <strong>Power BI Desktop → Get Data → Text/CSV</strong> and select a file. Repeat for each table.</li>
+            <li>In Power Query, confirm date columns are type <strong>Date</strong> and numeric columns are <strong>Decimal/Whole Number</strong>, then Close &amp; Apply.</li>
+            <li>Create a Date table and relate it to each table's date column for time-intelligence measures.</li>
+            <li>Example measures:<br>
+              <code>LTIFR = DIVIDE(COUNTROWS(FILTER(Incidents, Incidents[type]="LTI")) * 1000000, [ManHours])</code><br>
+              <code>Open Actions = COUNTROWS(FILTER(Actions, Actions[status] &lt;&gt; "Closed"))</code><br>
+              <code>Training Compliance % = DIVIDE(COUNTROWS(FILTER(Training, Training[status]="Valid")), COUNTROWS(Training))</code>
+            </li>
+            <li>Build KPI cards, trend line, donut and overdue table visuals, publish to Power BI Service, and schedule refresh from OneDrive/SharePoint where you save fresh exports.</li>
+          </ol>
+          <p class="muted">Tip: keep file names unchanged on every export so Power BI refresh keeps working.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>How to Use This Dashboard</h2>
+        <div class="grid-3 howto">
+          <div><h3>1. Log daily</h3><p>Record unsafe acts/conditions, near misses and training the same day. Use <strong>+ Quick Add</strong> from anywhere.</p></div>
+          <div><h3>2. Track &amp; close</h3><p>Assign an owner and due date to every finding. Overdue items turn red and appear under Attention Required.</p></div>
+          <div><h3>3. Review monthly</h3><p>Update KPI targets vs actuals, escalate stuck issues, export CSVs to Power BI and print the report for management review.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">EHS Dashboard by <strong>EHSPro Services</strong> · ehspro.services1@gmail.com · This tool supports competent-person review; it does not replace legal advice or site-specific risk assessment.</footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle">Add Record</h2><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
+    <form id="recordForm"><div class="form-grid" id="formFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
